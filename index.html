@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARA × Obsidian × AI Agent — 30 分鐘入門</title>
+<style>
+  :root{
+    --navy:#1e2a44; --navy2:#2d3c5e; --ink:#273043; --muted:#5b6678;
+    --paper:#f7f4ed; --paper2:#fffdf8; --line:#e4ddce; --accent:#b3843f;
+    --accent2:#3a6ea5; --ok:#4a7a52; --code:#eef0f2;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,"PingFang TC","Noto Sans TC","Segoe UI",system-ui,sans-serif;
+    line-height:1.85; font-size:17px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:0 24px}
+
+  /* Header */
+  header{
+    background:linear-gradient(160deg,var(--navy),var(--navy2));
+    color:#f3eee3; padding:56px 0 44px;
+  }
+  header .wrap{max-width:860px}
+  .kicker{font-size:13px; letter-spacing:.22em; text-transform:uppercase;
+    color:#c3a877; font-weight:600; margin-bottom:14px}
+  h1{font-size:38px; line-height:1.25; margin:0 0 16px; font-weight:800; letter-spacing:-.01em}
+  .lead{font-size:18px; color:#cdd3de; max-width:640px; margin:0}
+  .meta{margin-top:26px; display:flex; gap:22px; flex-wrap:wrap;
+    font-size:13.5px; color:#9aa6bb}
+  .meta b{color:#e8dcc3; font-weight:600}
+
+  /* TOC */
+  nav.toc{
+    background:var(--paper2); border:1px solid var(--line); border-radius:14px;
+    padding:22px 26px; margin:38px 0 10px;
+  }
+  nav.toc h4{margin:0 0 12px; font-size:13px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--muted)}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:34px}
+  nav.toc li{margin:6px 0; break-inside:avoid}
+  nav.toc a{color:var(--navy2); text-decoration:none; font-weight:500}
+  nav.toc a:hover{color:var(--accent); text-decoration:underline}
+
+  /* Sections */
+  section{padding:34px 0 8px; border-top:1px solid transparent}
+  h2{font-size:26px; margin:14px 0 6px; font-weight:800; color:var(--navy);
+    letter-spacing:-.01em; scroll-margin-top:20px}
+  h2 .num{color:var(--accent); font-weight:800; margin-right:10px}
+  h3{font-size:19px; margin:26px 0 8px; font-weight:700; color:var(--navy2)}
+  p{margin:12px 0}
+  .sub{color:var(--muted); font-size:15px; margin-top:-2px}
+  strong{color:var(--navy)}
+  a{color:var(--accent2)}
+
+  .pill{display:inline-block; background:#efe7d6; color:#7a5a24;
+    font-size:12.5px; font-weight:600; padding:2px 10px; border-radius:20px;
+    letter-spacing:.03em; margin-bottom:6px}
+
+  /* Cards grid for PARA */
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0}
+  .card{background:var(--paper2); border:1px solid var(--line);
+    border-radius:12px; padding:18px 20px; position:relative}
+  .card .tag{font-size:12px; font-weight:700; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--accent)}
+  .card h4{margin:6px 0 6px; font-size:17px; color:var(--navy)}
+  .card p{margin:0; font-size:14.5px; color:var(--muted); line-height:1.7}
+  .card .eg{margin-top:10px; font-size:13px; color:var(--navy2);
+    border-top:1px dashed var(--line); padding-top:9px}
+
+  /* Callout */
+  .note{background:#fbf8f0; border-left:4px solid var(--accent);
+    border-radius:0 10px 10px 0; padding:14px 20px; margin:20px 0; font-size:15.5px}
+  .note.blue{border-left-color:var(--accent2); background:#f1f5fa}
+  .note.ok{border-left-color:var(--ok); background:#f1f6f1}
+  .note b{display:block; margin-bottom:4px; color:var(--navy)}
+
+  /* Lists */
+  ul.clean{list-style:none; padding:0; margin:14px 0}
+  ul.clean li{padding:8px 0 8px 30px; position:relative; border-bottom:1px solid #efe9db}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"→"; position:absolute; left:4px; color:var(--accent); font-weight:700}
+
+  /* Code */
+  code{background:var(--code); padding:2px 6px; border-radius:5px;
+    font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:13.5px; color:#b33a45}
+  pre{background:var(--navy); color:#e6e1d4; padding:18px 20px; border-radius:10px;
+    overflow-x:auto; font-size:13.5px; line-height:1.65; margin:16px 0}
+  pre code{background:none; color:inherit; padding:0}
+  .c-key{color:#d9a84e} .c-dim{color:#8792a8} .c-str{color:#8bbf8b}
+
+  /* Table */
+  table{width:100%; border-collapse:collapse; margin:18px 0; font-size:14.5px}
+  th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--line)}
+  th{background:#efe9db; color:var(--navy); font-weight:700; font-size:13px;
+    letter-spacing:.03em}
+  tr:nth-child(even) td{background:#fbf9f3}
+
+  /* Steps */
+  .steps{counter-reset:s; margin:18px 0; padding:0; list-style:none}
+  .steps li{counter-increment:s; position:relative; padding:4px 0 18px 48px; margin:0}
+  .steps li::before{content:counter(s); position:absolute; left:0; top:2px;
+    width:30px; height:30px; background:var(--navy); color:#fff; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px}
+  .steps li:not(:last-child)::after{content:""; position:absolute; left:14px; top:34px;
+    bottom:4px; width:2px; background:var(--line)}
+  .steps b{color:var(--navy)}
+
+  /* Quiz */
+  details{background:var(--paper2); border:1px solid var(--line);
+    border-radius:10px; padding:4px 18px; margin:10px 0}
+  details summary{cursor:pointer; font-weight:600; color:var(--navy2); padding:10px 0;
+    list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"❓ "; }
+  details[open] summary{color:var(--accent)}
+  details .ans{padding:4px 0 14px; color:var(--muted); font-size:15px; border-top:1px dashed var(--line)}
+
+  footer{background:var(--navy); color:#9aa6bb; margin-top:50px;
+    padding:30px 0; font-size:13.5px; text-align:center}
+  footer a{color:#c3a877}
+
+  .divider{height:1px; background:var(--line); margin:36px 0}
+  .timebadge{display:inline-block; background:#eef0f2; color:var(--muted);
+    font-size:12px; padding:2px 9px; border-radius:6px; margin-left:8px; font-weight:600}
+
+  @media(max-width:640px){
+    h1{font-size:28px} .grid{grid-template-columns:1fr} nav.toc ol{columns:1}
+    body{font-size:16px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="kicker">30-Minute Primer · For AI Agent Builders</div>
+    <h1>PARA × Obsidian ×<br>你的 AI Agent</h1>
+    <p class="lead">不是教你「做筆記」。是教你怎麼把知識整理成一種結構 —— 讓你的 AI 助理能讀懂、能寫入、能自己找到東西。</p>
+    <div class="meta">
+      <span>⏱ 閱讀時間 <b>約 30 分鐘</b></span>
+      <span>🎯 目標 <b>建立可被 agent 使用的知識底座</b></span>
+      <span>📅 <b>2026-12</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <nav class="toc">
+    <h4>本頁地圖</h4>
+    <ol>
+      <li><a href="#why">為什麼 agent 需要 PARA</a></li>
+      <li><a href="#para">PARA 四個資料夾</a></li>
+      <li><a href="#actionability">可行動性：PARA 的靈魂</a></li>
+      <li><a href="#obsidian">Obsidian 是什麼</a></li>
+      <li><a href="#whyobsidian">為何 agent 愛純文字</a></li>
+      <li><a href="#links">雙向連結與 MOC</a></li>
+      <li><a href="#agent">Agent 的讀寫模式</a></li>
+      <li><a href="#practice">動手：30 分鐘建好骨架</a></li>
+      <li><a href="#pitfalls">常見誤區</a></li>
+      <li><a href="#quiz">自我檢測</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <section id="why">
+    <span class="pill">起點</span>
+    <h2><span class="num">01</span>為什麼 AI Agent 需要 PARA<span class="timebadge">3 分鐘</span></h2>
+    <p>你已經有一個 AI 助理在幫你處理事情。它最大的瓶頸不是「不夠聰明」，而是<strong>不知道東西放在哪、也不知道該放哪</strong>。</p>
+    <p>人腦可以靠模糊記憶「大概在那個資料夾」。但 agent 不行 —— 它每次都是從零開始，只能靠<strong>可預測的結構</strong>來定位資訊。如果你的知識散落在 50 個命名隨性的資料夾裡，agent 要嘛找不到、要嘛塞一堆無關內容進上下文（浪費 token、答得更差）。</p>
+    <div class="note blue">
+      <b>一句話</b>
+      PARA 給 agent 一張<strong>永遠只有四個入口的地圖</strong>；Obsidian 給 agent 一種<strong>它天生就能讀寫的檔案格式</strong>。兩者合起來，你的助理才真正「有記憶」。
+    </div>
+    <p>這也是你的 Keri 系統在做的事：<code>200_Project</code> / <code>300_Areas</code> / <code>400_Resources</code> / <code>500_Archive</code> 就是正規 PARA。理解它，你才知道東西該往哪丟、agent 才撈得到。</p>
+  </section>
+
+  <!-- 2 -->
+  <section id="para">
+    <span class="pill">核心</span>
+    <h2><span class="num">02</span>PARA：只有四個資料夾<span class="timebadge">5 分鐘</span></h2>
+    <p class="sub">PARA 由 Tiago Forte 提出。全部知識只分四類，<strong>跨所有工具一致</strong>（電腦、雲端、筆記軟體、agent 都用同一套）。</p>
+    <div class="grid">
+      <div class="card">
+        <div class="tag">P — Projects</div>
+        <h4>專案</h4>
+        <p>有<strong>明確終點</strong>和<strong>截止日</strong>的事。做完就結束。</p>
+        <div class="eg">例：某客戶理賠案、這個月月報、發佈這個學習頁</div>
+      </div>
+      <div class="card">
+        <div class="tag">A — Areas</div>
+        <h4>責任領域</h4>
+        <p>要<strong>長期維護</strong>、沒有終點的責任。有一條你要守住的標準線。</p>
+        <div class="eg">例：投資管理、TC813 團隊經營、健康、客戶關係</div>
+      </div>
+      <div class="card">
+        <div class="tag">R — Resources</div>
+        <h4>資源</h4>
+        <p>可能某天有用的<strong>參考知識</strong>。與特定責任無關，是主題性的。</p>
+        <div class="eg">例：保單條款、法條函釋、AI 技巧、食譜、設計靈感</div>
+      </div>
+      <div class="card">
+        <div class="tag">A — Archives</div>
+        <h4>封存</h4>
+        <p>前三類中<strong>已經結束或冷掉</strong>的東西。不刪，但移出視線。</p>
+        <div class="eg">例：結案的理賠、去年的專案、已離職客戶資料</div>
+      </div>
+    </div>
+    <div class="note">
+      <b>關鍵心法：由「可行動性」排序，不是由「主題」排序</b>
+      大多數人用主題分類（保險、投資、家庭…），結果同一主題散在十個地方。PARA 反過來：<strong>這東西離「行動」有多近？</strong> 越近越靠前（Projects），越遠越靠後（Archives）。
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="actionability">
+    <h2><span class="num">03</span>可行動性光譜：PARA 的靈魂<span class="timebadge">3 分鐘</span></h2>
+    <p>把四個資料夾想成一條<strong>由熱到冷</strong>的光譜：</p>
+    <table>
+      <tr><th>資料夾</th><th>溫度</th><th>判斷問句</th></tr>
+      <tr><td><b>Projects</b></td><td>🔥 最熱</td><td>我現在正在推進、有 deadline 嗎？</td></tr>
+      <tr><td><b>Areas</b></td><td>🌡 溫</td><td>這是我要長期守住標準的責任嗎？</td></tr>
+      <tr><td><b>Resources</b></td><td>❄ 涼</td><td>這只是「可能有用」的參考嗎？</td></tr>
+      <tr><td><b>Archives</b></td><td>🧊 冷</td><td>這已經結束/不再關心了嗎？</td></tr>
+    </table>
+    <p>同一份資料，<strong>會隨時間在資料夾間移動</strong>。一個理賠案在進行中是 Project，結案後移到 Archives；某個保單條款整理起初是某案的 Project 素材，案子結束後它變成通用 Resource。</p>
+    <div class="note ok">
+      <b>為什麼這對 agent 特別重要</b>
+      agent 掃描時，<strong>Projects 資料夾小而熱</strong>——它優先看這裡就能回答「我現在在忙什麼」。不必翻遍整個知識庫。結構本身就是一種<strong>注意力過濾器</strong>，幫你省 token、提準確度。
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="obsidian">
+    <span class="pill">工具</span>
+    <h2><span class="num">04</span>Obsidian 是什麼<span class="timebadge">4 分鐘</span></h2>
+    <p>Obsidian 是一個筆記軟體，但它的本質只有一句話：<strong>一個資料夾裡的一堆 Markdown 純文字檔</strong>。沒有專有資料庫、沒有雲端鎖定。你的筆記就是你硬碟上的 <code>.md</code> 檔。</p>
+    <ul class="clean">
+      <li><b>本機優先</b>：檔案在你電腦上，不經過別人伺服器。隱私敏感的客戶資料適合。</li>
+      <li><b>Markdown 純文字</b>：用 <code>#</code> 做標題、<code>-</code> 做清單、<code>**粗體**</code>。人能讀，機器也能讀。</li>
+      <li><b>Vault（保險庫）</b>：就是「被 Obsidian 打開的那個資料夾」。你的 PARA 四資料夾就住在 vault 裡。</li>
+      <li><b>連結成網</b>：筆記之間用 <code>[[雙括號]]</code> 互連，形成知識網（下一節細談）。</li>
+    </ul>
+    <div class="note blue">
+      <b>你的實際配置</b>
+      你有兩個 vault：一個私人（iCloud，<code>obsidian/</code> symlink），一個工作知識庫（Keri-Workspace）。兩邊都有 <code>300_Resources</code>，存檔前要先分清是私人還是工作 —— 這是常混淆的點。
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="whyobsidian">
+    <h2><span class="num">05</span>為什麼 Agent 愛純文字<span class="timebadge">3 分鐘</span></h2>
+    <p>如果你用 Notion / Evernote，知識被鎖在專有資料庫裡，agent 要透過 API、受限於權限和格式。Obsidian 的 Markdown 檔，agent 可以<strong>像讀一般檔案一樣直接讀、直接改</strong>。</p>
+    <table>
+      <tr><th></th><th>專有格式（如 Notion）</th><th>Markdown（Obsidian）</th></tr>
+      <tr><td>agent 讀取</td><td>要 API、要權杖</td><td>直接 <code>Read</code> 檔案</td></tr>
+      <tr><td>agent 寫入</td><td>受 API 格式限制</td><td>直接 <code>Write</code> / 編輯</td></tr>
+      <tr><td>版本控制</td><td>難</td><td>Git 友善，diff 清楚</td></tr>
+      <tr><td>可攜性</td><td>被綁定</td><td>純文字，永不過期</td></tr>
+    </table>
+    <div class="note ok">
+      <b>分工原則（你的系統已在用）</b>
+      <strong>結構化、要查詢的台帳資料</strong>（客戶、保單、理賠）→ 放 Notion CRM。<strong>敘述性、會互相引用的知識</strong>（判決分析、制度筆記、心法）→ 放 Obsidian。不要硬把敘述塞進 Notion 欄位，也別把台帳做成散落的 md。
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="links">
+    <h2><span class="num">06</span>雙向連結與 MOC<span class="timebadge">4 分鐘</span></h2>
+    <p>資料夾只能放一個地方，但知識是網狀的。Obsidian 用 <code>[[連結]]</code> 讓筆記互相指向，突破資料夾的限制。</p>
+    <pre><code><span class="c-dim"># 在「梧棲公寓.md」裡寫：</span>
+這間房的租金收支記在 <span class="c-key">[[收支帳]]</span>。
+貸款條件參考 <span class="c-key">[[房貸試算]]</span>，
+相關稅務見 <span class="c-key">[[房地合一稅筆記]]</span>。</code></pre>
+    <p>點任何一個 <code>[[...]]</code> 就跳過去；而且被連到的那篇會自動知道「誰連了我」（這就是<strong>雙向</strong>）。知識於是長成一張可以沿著走的網。</p>
+    <h3>MOC — Map of Content（內容地圖）</h3>
+    <p>當某個主題筆記多到會迷路，就做一篇 <strong>MOC</strong>：一篇「目錄頁」，用 <code>[[連結]]</code> 列出該主題所有重要筆記的入口。它是你（和 agent）進入某主題的<strong>單一門戶</strong>。</p>
+    <pre><code><span class="c-dim"># 富邦業務制度 MOC</span>
+
+## 佣金制度
+- <span class="c-key">[[FYC 計算規則]]</span>
+- <span class="c-key">[[續佣與孤兒保單]]</span>
+
+## 升遷
+- <span class="c-key">[[主任晉升標準]]</span>
+- <span class="c-key">[[通訊處長門檻]]</span></code></pre>
+    <div class="note">
+      <b>給 agent 的好處</b>
+      agent 不必掃描整個主題資料夾 —— 它<strong>讀一篇 MOC 就拿到地圖</strong>，再決定要深入哪幾篇。這正是「最小 token」原則的實作：先看地圖，再看地點。
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section id="agent">
+    <span class="pill">進階</span>
+    <h2><span class="num">07</span>Agent 怎麼讀、怎麼寫你的知識庫<span class="timebadge">3 分鐘</span></h2>
+    <p>當結構（PARA）＋格式（Markdown）＋地圖（MOC）都到位，agent 的工作流變得可預測：</p>
+    <ul class="steps">
+      <li><b>定位</b>：先看 PARA 頂層 → 判斷這事屬於 P/A/R/A 哪一類，縮小範圍。</li>
+      <li><b>讀地圖</b>：進對應資料夾，優先讀 MOC 或索引檔，而非盲掃每個檔。</li>
+      <li><b>精準讀取</b>：只 <code>Read</code> 真正需要的那幾篇、那幾行，不整庫吞進上下文。</li>
+      <li><b>寫回</b>：產出新知識時，依可行動性決定放哪，命名依慣例，必要時補上 <code>[[連結]]</code> 讓它融入網。</li>
+      <li><b>封存</b>：事情結束，把 Project 移進 Archives，保持熱區乾淨。</li>
+    </ul>
+    <div class="note blue">
+      <b>慣例就是 agent 的「API」</b>
+      命名前綴（如 <code>判決_</code>、<code>函釋_</code>）、固定的資料夾編號（<code>200_</code>/<code>300_</code>）、MOC 的存在 —— 這些<strong>一致的慣例</strong>就是你和 agent 之間的介面。越一致，agent 越可靠。亂了，agent 就開始猜。
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section id="practice">
+    <span class="pill">實作</span>
+    <h2><span class="num">08</span>動手：10 分鐘建好骨架<span class="timebadge">8 分鐘</span></h2>
+    <p>如果你要從零開一個新 vault，照這個順序：</p>
+    <ul class="steps">
+      <li><b>開一個資料夾</b>當 vault，裡面建四個頂層資料夾：<br>
+        <code>1_Projects</code> · <code>2_Areas</code> · <code>3_Resources</code> · <code>4_Archives</code>
+        <br><span class="sub">（編號讓它們永遠照 PARA 順序排，不會被字母打亂）</span></li>
+      <li><b>只建你現在真的在用的</b>：進行中的 2-3 個 Project 各開一個資料夾/檔，不要一次規劃一百個空殼。</li>
+      <li><b>Resources 用主題分</b>：<code>保險</code> / <code>投資</code> / <code>AI</code>…，每個主題下日後放 MOC。</li>
+      <li><b>定一條命名慣例</b>並寫下來（例：<code>類型_主題_日期</code>），之後嚴格照用。</li>
+      <li><b>每週花 5 分鐘</b>搬動：做完的 Project → Archives；冷掉的素材 → Resources。保持熱區乾淨。</li>
+    </ul>
+    <div class="note ok">
+      <b>你不用從零開始</b>
+      你的 Keri-Workspace 已經是正規 PARA（<code>200_Project</code>/<code>300_Areas</code>/<code>400_Resources</code>/<code>500_Archive</code>），歸檔方法論正本在 <code>obsidian-agent</code> skill。這頁是幫你把「背後的為什麼」補齊，之後歸檔時心裡有底。
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section id="pitfalls">
+    <h2><span class="num">09</span>5 個常見誤區<span class="timebadge">2 分鐘</span></h2>
+    <ul class="clean">
+      <li><b>按主題分而非可行動性</b>：結果「保險」散在 Project、Area、Resource 三處，agent 撈不齊。先問「離行動多近」。</li>
+      <li><b>一開始就建滿空資料夾</b>：PARA 要「長出來」，不是「規劃出來」。只建正在用的。</li>
+      <li><b>從不封存</b>：熱區塞滿死專案，agent 每次都要過濾雜訊。做完就搬走。</li>
+      <li><b>命名隨性</b>：今天 <code>保單整理</code>、明天 <code>整理-保單v2</code>。慣例一亂，agent 開始猜。</li>
+      <li><b>什麼都塞一個系統</b>：台帳塞 Obsidian、敘述塞 Notion 欄位。各歸其位：查詢型→Notion，敘述型→Obsidian。</li>
+    </ul>
+  </section>
+
+  <!-- 10 -->
+  <section id="quiz">
+    <span class="pill">檢測</span>
+    <h2><span class="num">10</span>自我檢測<span class="timebadge">2 分鐘</span></h2>
+    <p class="sub">點開看答案。答得出來，這 30 分鐘就值了。</p>
+    <details>
+      <summary>PARA 四個字母分別代表什麼？排序依據是什麼？</summary>
+      <div class="ans">Projects（專案）、Areas（責任領域）、Resources（資源）、Archives（封存）。排序依據是<b>可行動性</b>——離「現在要做的行動」越近越靠前，不是依主題。</div>
+    </details>
+    <details>
+      <summary>一個理賠案從開始到結束，會怎麼在 PARA 間移動？</summary>
+      <div class="ans">進行中 = <b>Project</b>（有終點、在推進）；結案後 = <b>Archives</b>。若過程中整理出通用的保單條款知識，那份可抽成 <b>Resource</b> 留用。</div>
+    </details>
+    <details>
+      <summary>為什麼 agent 比較容易操作 Obsidian 而非 Notion？</summary>
+      <div class="ans">Obsidian 是本機 <b>Markdown 純文字檔</b>，agent 能直接 Read/Write、Git diff 清楚、不受 API 格式限制。Notion 是專有資料庫，要透過 API。但結構化台帳反而適合 Notion。</div>
+    </details>
+    <details>
+      <summary>MOC 是什麼？它怎麼幫 agent 省 token？</summary>
+      <div class="ans">MOC = Map of Content，一篇用 <code>[[連結]]</code> 列出某主題所有重要筆記入口的「目錄頁」。agent <b>讀一篇 MOC 就拿到地圖</b>，不必盲掃整個資料夾，再決定深入哪幾篇——先看地圖再看地點。</div>
+    </details>
+    <details>
+      <summary>為什麼「命名慣例」對 agent 這麼關鍵？</summary>
+      <div class="ans">一致的慣例（命名前綴、資料夾編號、MOC 的存在）就是你和 agent 之間的<b>介面/API</b>。越一致 agent 越可靠；一亂，agent 只能靠猜，就會出錯或塞錯內容進上下文。</div>
+    </details>
+  </section>
+
+  <div class="divider"></div>
+
+  <section>
+    <h2>收尾：一句話帶走</h2>
+    <div class="note blue">
+      <b>PARA 決定「東西放哪」，Obsidian 決定「用什麼格式放」，MOC + 命名慣例決定「agent 找不找得到」。</b>
+      把這三件事做對，你的 AI 助理才從「每次重來的工具」變成「有記憶的搭檔」。
+    </div>
+    <p class="sub">想更深：PARA 原著《Building a Second Brain》（Tiago Forte）；Obsidian 官方文件 obsidian.md/help。你的 <code>obsidian-agent</code> skill 是這套方法在 Keri 系統的落地正本。</p>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    PARA × Obsidian × AI Agent — 30 分鐘入門　·　為 AI agent 使用情境而寫<br>
+    由 Keri 整理 · 2026-12 · <a href="#why">回到頂部</a>
+  </div>
+</footer>
+
+</body>
+</html>
